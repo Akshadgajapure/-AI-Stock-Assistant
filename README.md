@@ -1,374 +1,171 @@
-# AI Stock Assistant - Professional Edition
+# AI Stock Assistant
 
-A production-ready AI-powered stock analysis assistant built with Next.js, FastAPI, and LangChain.
+Chat with an AI about Indian stock market data. Ask it anything about stock prices, market trends, or company financials - it'll fetch real data and give you insights.
 
-## Features
+## What's Inside
 
-✨ **Professional UI**
-- Modern Next.js + Tailwind CSS + Shadcn/ui components
-- Real-time chat interface with message history
-- Dark mode support
-- Responsive design
+**The Chat Interface**
+- Simple web interface where you type questions
+- AI responds based on live market data
+- Keeps conversation history
 
-🤖 **AI Capabilities**
-- Advanced stock analysis using OpenAI via Thesys
-- Multi-tool support for market data
-- Context-aware responses
-- Conversation history persistence
+**The AI Brain**
+- Uses OpenAI's GPT to understand questions
+- Has tools to fetch stock data automatically
+- Can analyze market trends and financial statements
 
-📊 **Stock Tools**
-- Real-time market overview (NIFTY)
-- Top stocks tracking
-- Historical price data
-- Balance sheet analysis
-- Stock news integration
+**Market Data Tools**
+- Real-time stock prices (NSE)
+- Historical price data (OHLC)
+- Daily market overview (NIFTY index)
+- Financial statements & balance sheets
+- Latest stock news
 
-🔐 **Security & Architecture**
-- JWT authentication
-- PostgreSQL database
-- Environment-based configuration
-- CORS support
-- Production-ready error handling
+**Tech Stack**
+- Backend: FastAPI (Python) + OpenAI API
+- Frontend: React with TypeScript + Vite
+- Data fetching: yfinance (free API)
+- State management: Zustand
+- LangChain agent for intelligent tool use
 
-## Tech Stack
+## Setup & Run
 
-### Frontend
-- **Framework**: Next.js 15
-- **UI Components**: Shadcn/ui
-- **Styling**: Tailwind CSS
-- **State Management**: Zustand
-- **Data Fetching**: Axios
-- **Charts**: Recharts
-- **Icons**: Lucide React
-
-### Backend
-- **Framework**: FastAPI
-- **LLM**: ChatOpenAI (Thesys)
-- **Agent Framework**: LangChain + LangGraph
-- **Database**: PostgreSQL + SQLAlchemy
-- **Authentication**: JWT + Passlib
-- **Market Data**: yfinance
-
-### DevOps
-- **Containerization**: Docker + Docker Compose
-- **CI/CD**: GitHub Actions
-- **Frontend Deployment**: Vercel
-- **Backend Deployment**: Railway
-
-## Quick Start
-
-### Prerequisites
-- Node.js 20+
-- Python 3.11+
-- PostgreSQL 15+
-- Docker & Docker Compose (optional)
-
-### Local Development
-
-#### 1. Setup Backend
+### Backend (Python)
 
 ```bash
+# Create virtual environment
 cd backend
-
-# Copy environment template
-cp .env.example .env
+python -m venv .venv
+.venv\Scripts\activate
 
 # Install dependencies
-uv pip install -e .
+pip install fastapi uvicorn yfinance langchain openai pydantic
 
-# Create .env with your Thesys credentials
-# (API key is already included, just ensure DATABASE_URL is set)
+# Set your OpenAI API key
+# Create .env file and add:
+OPENAI_API_KEY=your_key_here
 
-# Start database
-docker run -d -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:15
-
-# Run migrations (if using Alembic)
-alembic upgrade head
-
-# Start server
-uv run main.py
+# Run the server
+python main.py
+# Backend will run at http://localhost:8000
 ```
 
-Backend runs at `http://localhost:8888`
-
-#### 2. Setup Frontend
+### Frontend (React)
 
 ```bash
+# Install & run
 cd frontend
-
-# Install dependencies
 npm install
-
-# Create .env.local
-echo "NEXT_PUBLIC_API_URL=http://localhost:8888" > .env.local
-
-# Start dev server
 npm run dev
+# Frontend will open at http://localhost:3002
 ```
 
-Frontend runs at `http://localhost:3000`
-
-### Docker Setup (Recommended)
-
-```bash
-# Copy environment files
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env.local
-
-# Start all services
-docker-compose up -d
-
-# Access
-# Frontend: http://localhost:3000
-# Backend: http://localhost:8888
-# Database: localhost:5432
-```
+Both need to be running - frontend talks to backend via API.
 
 ## Project Structure
 
 ```
-AI Stock Assistant/
-├── backend/
-│   ├── main.py              # FastAPI app & chat endpoint
-│   ├── config.py            # Configuration & settings
-│   ├── database.py          # Database setup
-│   ├── models.py            # SQLAlchemy models (User, ChatSession, etc.)
-│   ├── auth.py              # Authentication utilities
-│   ├── tools.py             # LangChain tools (stock functions)
-│   └── pyproject.toml       # Python dependencies
-│
-├── frontend/
-│   ├── src/
-│   │   ├── app/             # Next.js app directory
-│   │   │   ├── layout.tsx   # Root layout
-│   │   │   └── page.tsx     # Main chat page
-│   │   ├── components/
-│   │   │   ├── ChatInterface.tsx  # Chat UI component
-│   │   │   └── ui/          # Shadcn/ui components
-│   │   ├── store/
-│   │   │   └── chatStore.ts # Zustand chat store
-│   │   └── lib/
-│   │       └── utils.ts     # Utilities
-│   └── package.json
-│
-├── .github/
-│   └── workflows/           # CI/CD pipelines
-│       ├── backend.yml
-│       └── frontend.yml
-│
-├── docker-compose.yml       # Local development setup
-└── README.md
+backend/
+  └── main.py          # FastAPI app + all endpoints + LangChain setup
+
+frontend/
+  └── src/
+      ├── components/ChatInterface.tsx    # Chat UI
+      ├── store/chatStore.ts              # Chat state (Zustand)
+      └── ...other UI components
 ```
 
-## Environment Variables
+## Environment Setup
 
-### Backend (.env)
-```env
-# LLM (Thesys)
-THESYS_API_KEY=sk-...
-THESYS_BASE_URL=https://api.thesys.dev/v1/embed/
-
-# Database
-DATABASE_URL=postgresql://user:pass@localhost:5432/stock_assistant
-
-# Security
-SECRET_KEY=your-secret-key
+Create `.env` in `backend/` folder:
+```
+OPENAI_API_KEY=your_openai_key_here
 ```
 
-### Frontend (.env.local)
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8888
+That's it. The backend keeps stock data in memory, no database needed for basic use.
+
+## How It Works
+
+### Backend Tools (Available to AI)
+
+```
+1. get_market_overview()
+   Returns: NIFTY index price & change
+
+2. get_top_stocks()
+   Returns: ~100 major Indian stocks with prices
+
+3. get_stock_price(ticker)
+   Takes: Stock ticker (e.g., "RELIANCE.NS")
+   Returns: Current price
+
+4. get_historical_stock_price(ticker, start_date, end_date)
+   Takes: Ticker + date range
+   Returns: OHLC data (Open, High, Low, Close)
+
+5. get_balance_sheet(ticker)
+   Returns: Company financials
+
+6. get_stock_news(ticker)
+   Returns: Latest news about the stock
 ```
 
-## API Endpoints
+### Frontend API
 
-### Chat
-```
-POST /api/chat
-Content-Type: application/json
+Frontend calls backend's `/api/chat` endpoint with your message. Backend:
+1. Analyzes your question using OpenAI
+2. Decides which tools to use
+3. Fetches live data from yfinance
+4. Streams response back as text
 
-{
-  "prompt": {
-    "content": "What is the NIFTY index at?",
-    "id": "msg-1",
-    "role": "user"
-  },
-  "threadId": "session-1",
-  "responseId": "resp-1"
-}
+## Testing It Out
 
-Response: Server-Sent Events (streaming)
-```
+### Example Questions
 
-## Database Schema
+Try asking in the chat:
+- "What's the NIFTY index at?"
+- "Give me current price of TCS"
+- "How has Reliance stock moved in the last 3 months?"
+- "What's the latest news about INFY?"
+- "Compare the balance sheets of HDFC and ICICI"
 
-### Users Table
-- `id` (UUID, PK)
-- `email` (String, Unique)
-- `username` (String, Unique)
-- `hashed_password` (String)
-- `created_at` (DateTime)
-- `updated_at` (DateTime)
+The AI will use the tools to fetch real data and answer.
 
-### Chat Sessions
-- `id` (UUID, PK)
-- `user_id` (FK)
-- `title` (String)
-- `created_at` (DateTime)
-- `updated_at` (DateTime)
+## Adding Features
 
-### Chat Messages
-- `id` (UUID, PK)
-- `session_id` (FK)
-- `role` (String) - "user" or "assistant"
-- `content` (Text)
-- `created_at` (DateTime)
+Want to add a new tool? Edit `backend/main.py`:
 
-### Watchlist Items
-- `id` (UUID, PK)
-- `user_id` (FK)
-- `ticker` (String)
-- `added_at` (DateTime)
+1. Write a function that fetches data
+2. Add it to the tools list
+3. Update the system prompt to mention it
+4. Restart backend
 
-### Stock Alerts
-- `id` (UUID, PK)
-- `user_id` (FK)
-- `ticker` (String)
-- `alert_type` (String)
-- `threshold` (Integer)
-- `is_active` (Boolean)
-
-## Available Tools
-
-The assistant has access to these market data tools:
-
-1. **get_market_overview()** - Get NIFTY index price and change
-2. **get_top_stocks()** - Get prices for top Indian stocks
-3. **get_stock_price(ticker)** - Get current stock price
-4. **get_historical_stock_price(ticker, start_date, end_date)** - Historical data
-5. **get_balance_sheet(ticker)** - Balance sheet data
-6. **get_stock_news(ticker)** - Latest news for a stock
-
-## Development Workflow
-
-### Adding New Features
-
-1. **Backend Route**
-   - Add endpoint in `main.py`
-   - Add database model in `models.py` if needed
-   - Test with curl or Postman
-
-2. **Frontend Component**
-   - Create component in `src/components/`
-   - Use Shadcn/ui for consistent styling
-   - Update `src/store/chatStore.ts` if state needed
-
-3. **Testing**
-   ```bash
-   # Backend
-   cd backend
-   pytest --v
-
-   # Frontend
-   cd frontend
-   npm run test
-   ```
-
-## Deployment
-
-### Frontend (Vercel)
-```bash
-cd frontend
-vercel deploy --prod
-```
-
-### Backend (Railway)
-1. Push code to GitHub
-2. Connect GitHub to Railway
-3. Set environment variables
-4. Deploy
-
-Or use the CI/CD pipeline:
-- Set `RAILWAY_TOKEN` and `RAILWAY_SERVICE_ID` in GitHub Secrets
-- Push to `main` branch - automatic deployment
-
-### Docker Deployment
-```bash
-# Build images
-docker build -t stock-assistant-backend ./backend
-docker build -t stock-assistant-frontend ./frontend
-
-# Run
-docker run -p 8888:8888 stock-assistant-backend
-docker run -p 3000:3000 stock-assistant-frontend
-```
-
-## Future Enhancements
-
-- 📈 Real-time stock charts with TradingView
-- 🔔 Price alert notifications
-- 💼 Portfolio tracking
-- 🤖 Vector database (Pinecone) for semantic search
-- 📊 Advanced analytics dashboard
-- 🔄 caching with Redis
-- 📱 Mobile app
-
-## Security Notes
-
-⚠️ **Important:**
-- Never commit `.env` files
-- Use strong `SECRET_KEY` in production
-- Enable HTTPS in production
-- Use environment variables for all sensitive data
-- Implement rate limiting for production
-- Validate all user inputs
+Example: Adding a "get_stock_pe_ratio()" tool would let AI analyze valuations automatically.
 
 ## Troubleshooting
 
-### Database Connection Error
-```bash
-# Check PostgreSQL is running
-docker ps | grep postgres
+**Backend not running?**
+- Check if port 8000 is already in use
+- Make sure you ran `pip install -r requirements.txt`
 
-# Check DATABASE_URL in .env
-echo $DATABASE_URL
-```
+**Frontend can't reach backend?**
+- Check backend is running: `http://localhost:8000`
+- Check vite.config.ts proxy settings
 
-### Frontend API Errors
-```bash
-# Check backend is running
-curl http://localhost:8888/docs
+**Got an API error?**
+- Check your OpenAI API key in `.env`
+- Make sure yfinance can reach Yahoo Finance
 
-# Check CORS configuration
-# Verify CORS_ORIGINS in backend config.py
-```
+## Ideas for Enhancement
 
-### Missing Dependencies
-```bash
-# Backend
-cd backend && uv pip install -e .
-
-# Frontend
-cd frontend && npm install
-```
-
-## Contributing
-
-1. Create feature branch: `git checkout -b feature/amazing-feature`
-2. Commit changes: `git commit -m 'Add amazing feature'`
-3. Push to branch: `git push origin feature/amazing-feature`
-4. Open Pull Request
+You can extend this further by:
+- Adding real portfolio tracking
+- Storing historical analysis for comparison
+- Training a custom model on generated insights
+- Adding more data sources (crypto, forex, commodities)
+- Building price prediction models with the historical data
+- Creating alerts when prices hit certain levels
 
 ## License
 
-MIT
-
-## Support
-
-For issues and questions:
-- GitHub Issues
-- Email: support@example.com
-
----
-
-Built with ❤️ for professional stock analysis
+MIT - Use it however you want.
